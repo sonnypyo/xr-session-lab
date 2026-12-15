@@ -1,0 +1,26 @@
+{
+  "name": "xr-session-lab",
+  "version": "0.1.0",
+  "description": "Deterministic XR session faults for browser and Playwright tests.",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:sonnypyo/xr-session-lab",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./browser": "./docs/lab.js"
+  },
+  "files": [
+    "index.js",
+    "docs/lab.js",
+    "README.ko.md"
+  ],
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

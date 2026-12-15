@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>XR Session Lab · Simulator</title>
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg
+            width="40"
+            height="32"
+            viewBox="0 0 40 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m20 2 11 14-11 14L9 16Z" />
+            <ellipse cx="20" cy="16" rx="19" ry="6" transform="rotate(-20 20 16)" /></svg
+          >XR Session Lab</strong
+        ><a href="https://github.com/sonnypyo/xr-session-lab">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <small>WEBXR SIMULATOR</small>
+          <h1>Session playground</h1>
+        </div>
+        <p>
+          Step through browser events without a headset.<br />Simulation only · Hardware behavior may
+          differ.
+        </p>
+      </div>
+      <div class="desk">
+        <section class="screen">
+          <div class="strip">
+            <strong id="session">Session 01</strong><span id="signal" role="status">Starting…</span>
+          </div>
+          <div id="views">
+            <figure>
+              <canvas width="520" height="540" aria-label="First view"></canvas>
+              <figcaption>LEFT</figcaption>
+            </figure>
+            <figure>
+              <canvas width="520" height="540" aria-label="Second view"></canvas>
+              <figcaption>RIGHT</figcaption>
+            </figure>
+            <div id="overlay" hidden></div>
+          </div>
+          <div class="strip bottom">
+            <code id="frame"></code><button id="next">Step frame →</button>
+          </div>
+        </section>
+        <section class="controls">
+          <div class="strip">
+            <h2>Session controls</h2>
+            <button class="link" id="reset">Reset</button>
+          </div>
+          <div class="group">
+            <label>View mode</label>
+            <div class="pair">
+              <button id="mono" aria-pressed="false">Mono</button
+              ><button id="stereo" aria-pressed="true">Stereo</button>
+            </div>
+            <label>Visibility mask</label>
+            <div class="pair">
+              <button id="first" aria-pressed="false">Left eye</button
+              ><button id="second" aria-pressed="false">Right eye</button>
+            </div>
+            <button id="tracking">Lose tracking</button><button id="end">End session</button>
+          </div>
+        </section>
+      </div>
+      <section class="race">
+        <div>
+          <h2>Late callback test</h2>
+          <p id="raceNote" aria-live="polite">
+            Start a new session, then deliver an old image callback.
+          </p>
+        </div>
+        <div class="pair">
+          <button id="unsafe">Reproduce bug</button><button id="safe">Run with guard</button>
+        </div>
+      </section>
+      <section class="timeline">
+        <div class="strip">
+          <h2>Event log</h2>
+          <button class="link" id="export">Export JSON ↓</button>
+        </div>
+        <ol id="events"></ol>
+      </section>
+      <footer>
+        <a href="https://github.com/sonnypyo/xr-session-lab#readme">Playwright guide ↗</a
+        ><a href="https://sonnypyo.github.io/caniglass/lab/">Can I Glass? ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>
