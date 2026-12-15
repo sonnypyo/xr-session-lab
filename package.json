@@ -1,6 +1,6 @@
 {
   "name": "xr-session-lab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deterministic XR session faults for browser and Playwright tests.",
   "license": "MIT",
   "type": "module",

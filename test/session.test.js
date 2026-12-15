@@ -38,6 +38,117 @@ test('re-entry cancels old frames and sends a single end event', async () => {
   );
 });
 
+test('a frame that ends and replaces its session stays in the original timeline', async () => {
+  await xr.start({ mode: 'mono' });
+  await page.evaluate(() => {
+    const lab = __xrSessionLab;
+    lab.session.requestAnimationFrame(() => {
+      lab.end();
+      lab.start({ mode: 'stereo' });
+    });
+  });
+  const state = await xr.step();
+  assert.equal(state.id, 2);
+  assert.equal(state.frame, 0);
+  assert.deepEqual(
+    state.events.map((e) => [e.id, e.type]),
+    [
+      [1, 'start'],
+      [1, 'frame'],
+      [1, 'end'],
+      [2, 'start'],
+    ],
+  );
+  assert.equal((await xr.step()).events.at(-1).detail, 'left + right');
+});
+
+test('a mask listener that restarts a session cannot move that mask to its successor', async () => {
+  await xr.start();
+  await page.evaluate(() => {
+    const lab = __xrSessionLab;
+    lab.session.addEventListener('visibilitymaskchange', () => {
+      lab.end();
+      lab.start({ mode: 'mono' });
+    });
+  });
+  const state = await xr.setMask('right');
+  assert.deepEqual(state.masks, []);
+  assert.deepEqual(
+    state.events.map((e) => [e.id, e.type]),
+    [
+      [1, 'start'],
+      [1, 'mask'],
+      [1, 'end'],
+      [2, 'start'],
+    ],
+  );
+});
+
+test('a tracking change listener can replace a session without advancing the new session', async () => {
+  await xr.start();
+  await page.evaluate(() => {
+    const lab = __xrSessionLab;
+    lab.events.addEventListener('change', (e) => {
+      if (e.detail.type !== 'lost') return;
+      lab.end();
+      lab.start();
+    });
+  });
+  const state = await xr.loseTracking();
+  assert.equal(state.id, 2);
+  assert.equal(state.frame, 0);
+  assert.equal(state.tracking, true);
+});
+
+test('a nested flush never runs the same delayed callback twice', async () => {
+  await xr.start();
+  await page.evaluate(() => {
+    const lab = __xrSessionLab;
+    window.calls = 0;
+    lab.defer(() => lab.flush());
+    lab.defer(() => window.calls++);
+  });
+  await xr.flush();
+  assert.equal(await page.evaluate(() => window.calls), 1);
+});
+
+test('a synchronous sessionstart listener cannot swap the session returned to the caller', async () => {
+  await assert.rejects(
+    page.evaluate(async () => {
+      const lab = __xrSessionLab;
+      lab.events.addEventListener(
+        'sessionstart',
+        () => {
+          lab.end();
+          lab.start({ mode: 'mono' });
+        },
+        { once: true },
+      );
+      await lab.system.requestSession('immersive-vr');
+    }),
+    /ended during startup/,
+  );
+  assert.equal((await xr.snapshot()).mode, 'mono');
+});
+
+test('frame cancellation during delivery skips its target and defers newly registered callbacks', async () => {
+  await xr.start();
+  await page.evaluate(() => {
+    const s = __xrSessionLab.session;
+    window.trace = [];
+    s.requestAnimationFrame(() => {
+      trace.push('one');
+      s.cancelAnimationFrame(cancel);
+      s.requestAnimationFrame(() => trace.push('two'));
+    });
+    const cancel = s.requestAnimationFrame(() => trace.push('cancelled'));
+  });
+  await xr.step();
+  assert.deepEqual(await page.evaluate(() => trace), ['one']);
+  await xr.step();
+  assert.deepEqual(await page.evaluate(() => trace), ['one', 'two']);
+});
+
 test('null poses and per-eye transforms on successive frames', async () => {
   await xr.start();
   await page.evaluate(() => {

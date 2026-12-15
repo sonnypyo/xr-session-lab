@@ -70,7 +70,7 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
   }
   function flush() {
     for (const [id, job] of [...waiting]) {
-      waiting.delete(id);
+      if (!waiting.delete(id)) continue;
       record(
         job.owner === active ? 'delivered' : 'stale-delivered',
         job.label + ' from session ' + job.owner.id,
@@ -126,7 +126,7 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
       },
     });
     record('start', mode);
-    events.dispatchEvent(new CustomEvent('sessionstart', { detail: session }));
+    if (active === state) events.dispatchEvent(new CustomEvent('sessionstart', { detail: session }));
     return snapshot();
   }
   function end() {
@@ -142,15 +142,19 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
     const pose = state.tracking ? { views: state.eyes.map(view) } : null;
     const frame = { session: state.session, getViewerPose: () => pose };
     const time = ++state.frame * (1000 / 90);
-    for (const [id, fn] of [...state.frames]) {
+    const scheduled = [...state.frames];
+    // A listener or frame callback may synchronously end and replace this session.
+    record('frame', pose ? state.eyes.join(' + ') : 'null pose');
+    for (const [id, fn] of scheduled) {
       if (state.frames.delete(id)) fn(time, frame);
     }
-    return record('frame', pose ? state.eyes.join(' + ') : 'null pose');
+    return snapshot();
   }
   function track(value) {
-    current().tracking = value;
+    const state = current();
+    state.tracking = value;
     record(value ? 'restored' : 'lost');
-    return step();
+    return state === active ? step() : snapshot();
   }
   function setMask(eye, enabled = true) {
     const state = current();
@@ -160,17 +164,23 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
     else state.masks.delete(eye);
     const vertices = new Float32Array(enabled ? [-1, -1, -0.35, -1, -1, 1] : []);
     const indices = new Uint32Array(enabled ? [0, 1, 2] : []);
+    record('mask', eye + (enabled ? ' on' : ' off'));
+    if (active !== state) return snapshot();
     state.session.dispatchEvent(
       Object.assign(new Event('visibilitymaskchange'), { eye, index, vertices, indices }),
     );
-    return record('mask', eye + (enabled ? ' on' : ' off'));
+    return snapshot();
   }
   system.isSessionSupported = async (type) => ['inline', 'immersive-vr'].includes(type);
   system.requestSession = async (type) => {
     if (!['inline', 'immersive-vr'].includes(type))
       throw new DOMException('Unsupported mode', 'NotSupportedError');
+    const requested = generation + 1;
     start({ mode: type === 'inline' ? 'mono' : 'stereo' });
-    return current().session;
+    if (active?.id !== requested) {
+      throw new DOMException('The requested session ended during startup', 'InvalidStateError');
+    }
+    return active.session;
   };
   if (exposeXR) Object.defineProperty(navigator, 'xr', { configurable: true, value: system });
   globalThis[key] = {

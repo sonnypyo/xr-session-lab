@@ -2,9 +2,9 @@
 
 Reproduce a lost pose, a late callback or a one-eye visibility mask in a browser test. Advance one frame at a time, with no headset or wall-clock sleeps.
 
-[Open the playground](https://sonnypyo.github.io/xr-session-lab/) · [한국어](README.ko.md) · [Download](https://github.com/sonnypyo/xr-session-lab/releases/tag/v0.1.0) · [Contribute](CONTRIBUTING.md)
+[Open the playground](https://sonnypyo.github.io/xr-session-lab/) · [한국어](README.ko.md) · [Download](https://github.com/sonnypyo/xr-session-lab/releases/tag/v0.1.1) · [Contribute](CONTRIBUTING.md)
 
-[![Two WebGL views in the XR Session Lab playground](https://raw.githubusercontent.com/sonnypyo/xr-session-lab/v0.1.0/docs/preview.png)](https://sonnypyo.github.io/xr-session-lab/)
+[![Two WebGL views in the XR Session Lab playground](https://raw.githubusercontent.com/sonnypyo/xr-session-lab/v0.1.1/docs/preview.png)](https://sonnypyo.github.io/xr-session-lab/)
 
 ## Reproduce a race
 
@@ -15,7 +15,7 @@ In the playground, press **Reproduce bug**. A delayed callback from a previous s
 Use Node 22+, a Playwright page and a browser. The package has zero runtime dependencies. Installation uses a GitHub release directly.
 
 ```sh
-npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.0/xr-session-lab-0.1.0.tgz
+npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.1/xr-session-lab-0.1.1.tgz
 ```
 
 For an existing Playwright test, attach after navigation. This example subscribes an application callback and checks what it actually received.
@@ -57,6 +57,8 @@ The default leaves `navigator.xr` untouched. Inject `window.__xrSessionLab.syste
 | `flush()` / `snapshot()` | Delivers held callbacks or reads the event and session state. |
 
 In page code, capture a callback with `lab.guard(fn)` while its owner is active. Queue it using `lab.defer(callback, 'image')`. End the session, start another and call `lab.flush()`. The event log distinguishes delivery from rejection by the guard. See the [executable tests](test/session.test.js).
+
+The log records a frame or mask before invoking application callbacks. If a callback restarts the session, the old frame keeps its original session ID and the new session starts at frame zero. A nested flush delivers each pending callback at most once.
 
 ## Scope and development
 

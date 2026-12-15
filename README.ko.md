@@ -10,7 +10,7 @@
 Node.js 22 이상과 Playwright 페이지가 있는 테스트 프로젝트에서 설치하세요.
 
 ```sh
-npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.0/xr-session-lab-0.1.0.tgz
+npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.1/xr-session-lab-0.1.1.tgz
 ```
 
 ```js
@@ -24,5 +24,7 @@ await xr.end();
 ```
 
 기본 설정은 기존 XR 제공자를 유지합니다. 앱의 렌더링 루프에 `window.__xrSessionLab.session`을 전달하세요. 전체 예제와 초기 주입 방법은 [영문 문서](README.md)를 참조하세요. Chrome이 설치된 환경에서 저장소를 내려받아 `npm ci --ignore-scripts`와 `npm test`로 회귀 검사를 실행할 수 있습니다.
+
+프레임 또는 마스크 콜백 도중 세션이 바뀌면 이전 기록에는 원래 세션 번호가 남고 새 세션은 0프레임으로 시작합니다. 중첩된 flush 호출도 같은 콜백을 두 번 실행하지 않습니다.
 
 [기여 안내](CONTRIBUTING.md) · [MIT](LICENSE)
