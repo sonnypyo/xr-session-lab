@@ -18,7 +18,8 @@
   "files": [
     "index.js",
     "docs/lab.js",
-    "README.ko.md"
+    "README.ko.md",
+    "CONTRIBUTING.md"
   ],
   "devDependencies": {
     "playwright-core": "1.66.0"

@@ -208,6 +208,54 @@ test('mask updates are independent and clear on restart', async () => {
   await assert.rejects(xr.setMask('right'), /unavailable/);
 });
 
+test('a stale in-page lab cannot tear down a replacement or start another session', async () => {
+  await page.evaluate(() => {
+    window.previousLab = __xrSessionLab;
+    previousLab.start();
+    previousLab.dispose();
+  });
+  const fresh = await createXRSessionLab(page);
+  await fresh.start({ mode: 'mono' });
+  await page.evaluate(() => previousLab.dispose());
+  await xr.dispose();
+  assert.equal((await fresh.snapshot()).mode, 'mono');
+  await assert.rejects(
+    page.evaluate(() => previousLab.start()),
+    /disposed/,
+  );
+});
+
+test('controllers stay bound to the installation they attached to', async () => {
+  const sibling = await createXRSessionLab(page);
+  await xr.start();
+  await xr.dispose();
+  const fresh = await createXRSessionLab(page, { exposeXR: true, replaceExisting: true });
+  await fresh.start();
+  await assert.rejects(sibling.step(), /disposed|replaced/);
+  await sibling.dispose();
+  await xr.dispose();
+  await assert.rejects(xr.end(), /disposed/);
+  assert.equal((await fresh.snapshot()).frame, 0);
+  assert.equal(await page.evaluate(() => navigator.xr === __xrSessionLab.system), true);
+});
+
+test('disposal cannot leave an active session behind after an end listener', async () => {
+  await xr.start();
+  await page.evaluate(() => {
+    const lab = (window.previousLab = __xrSessionLab);
+    lab.session.addEventListener('end', () => {
+      try {
+        lab.start();
+      } catch (error) {
+        window.restartError = error.name;
+      }
+    });
+  });
+  await xr.dispose();
+  assert.equal(await page.evaluate(() => previousLab.snapshot().active), false);
+  assert.equal(await page.evaluate(() => window.restartError), 'InvalidStateError');
+});
+
 test('XR exposure requires explicit consent to replace another runtime', async () => {
   await xr.dispose();
   await page.evaluate(() =>

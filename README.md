@@ -47,6 +47,8 @@ test('rendering resumes on the next tracked frame', async ({ page }) => {
 
 The default leaves `navigator.xr` untouched. Inject `window.__xrSessionLab.system` as the XR provider or listen on `window.__xrSessionLab.events` for `sessionstart` and pass `event.detail` to your render loop. To attach before app startup, use `await page.addInitScript(installLab, { exposeXR: true })` before navigating, then attach the controller. Import `installLab` from `xr-session-lab`. If an XR provider is present, exposure refuses to replace it by default. Use `replaceExisting: true` only in a dedicated test context. Call `dispose()` to restore the prior property on that page. Close the context to remove init scripts.
 
+On the development branch, calling `dispose()` twice is safe. After disposal, attach a new controller before starting another session. Controllers that shared the old lab cannot end the new session.
+
 | Controller method | Effect |
 | --- | --- |
 | `start({ mode, delayReferenceSpace })` | Creates a mono or stereo session. Optional delayed reference spaces complete on flush. |
@@ -56,7 +58,7 @@ The default leaves `navigator.xr` untouched. Inject `window.__xrSessionLab.syste
 | `end()` | Cancels frames and ends the current generation. Start again to switch modes. |
 | `flush()` / `snapshot()` | Delivers held callbacks or reads the event and session state. |
 
-In page code, capture a callback with `lab.guard(fn)` while its owner is active. Queue it using `lab.defer(callback, 'image')`. End the session, start another and call `lab.flush()`. The event log distinguishes delivery from rejection by the guard. See the [executable tests](test/session.test.js).
+In page code, capture a callback with `lab.guard(fn)` while its owner is active. Queue it using `lab.defer(callback, 'image')`. End the session, start another and call `lab.flush()`. The event log distinguishes delivery from rejection by the guard. See the [executable tests](https://github.com/sonnypyo/xr-session-lab/blob/main/test/session.test.js).
 
 The log records a frame or mask before invoking application callbacks. If a callback restarts the session, the old frame keeps its original session ID and the new session starts at frame zero. A nested flush delivers each pending callback at most once.
 

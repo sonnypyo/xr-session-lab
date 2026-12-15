@@ -1,7 +1,7 @@
 // Self-contained so Playwright can install this exact function before the app loads.
 export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
   const key = '__xrSessionLab';
-  if (globalThis[key]) return;
+  if (globalThis[key]) return false;
   const previous = Object.getOwnPropertyDescriptor(navigator, 'xr');
   if (exposeXR && navigator.xr && !replaceExisting) {
     throw Error('An XR runtime is present. Use replaceExisting only in a disposable test page.');
@@ -12,6 +12,7 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
   const waiting = new Map();
   const history = [];
   let active = null;
+  let disposed = false;
   let generation = 0;
   let ticket = 0;
   const identity = (x) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, 0, 1]);
@@ -80,6 +81,7 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
     return snapshot();
   }
   function start({ mode = 'stereo', delayReferenceSpace = false } = {}) {
+    if (disposed) throw new DOMException('Lab disposed', 'InvalidStateError');
     if (active) throw new DOMException('End this session before starting another', 'InvalidStateError');
     if (!['mono', 'stereo'].includes(mode)) throw new TypeError('Expected mono or stereo');
     const session = new EventTarget();
@@ -183,7 +185,7 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
     return active.session;
   };
   if (exposeXR) Object.defineProperty(navigator, 'xr', { configurable: true, value: system });
-  globalThis[key] = {
+  const lab = {
     system,
     events,
     get session() {
@@ -200,13 +202,18 @@ export function installLab({ exposeXR = false, replaceExisting = false } = {}) {
     loseTracking: () => track(false),
     restoreTracking: () => track(true),
     dispose() {
-      if (active) end();
+      if (disposed) return;
+      // End listeners can run synchronously and must not restart this lab during teardown.
+      disposed = true;
       waiting.clear();
+      if (active) end();
       if (exposeXR && navigator.xr === system) {
         if (previous) Object.defineProperty(navigator, 'xr', previous);
         else delete navigator.xr;
       }
-      delete globalThis[key];
+      if (globalThis[key] === lab) delete globalThis[key];
     },
   };
+  globalThis[key] = lab;
+  return true;
 }
