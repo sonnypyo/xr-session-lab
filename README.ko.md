@@ -10,7 +10,7 @@
 Node.js 22 이상과 Playwright 페이지가 있는 테스트 프로젝트에서 설치하세요.
 
 ```sh
-npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.1/xr-session-lab-0.1.1.tgz
+npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.2/xr-session-lab-0.1.2.tgz
 ```
 
 ```js

@@ -2,9 +2,9 @@
 
 Reproduce a lost pose, a late callback or a one-eye visibility mask in a browser test. Advance one frame at a time, with no headset or wall-clock sleeps.
 
-[Open the playground](https://sonnypyo.github.io/xr-session-lab/) · [한국어](README.ko.md) · [Download](https://github.com/sonnypyo/xr-session-lab/releases/tag/v0.1.1) · [Contribute](CONTRIBUTING.md)
+[Open the playground](https://sonnypyo.github.io/xr-session-lab/) · [한국어](README.ko.md) · [Download](https://github.com/sonnypyo/xr-session-lab/releases/tag/v0.1.2) · [Contribute](CONTRIBUTING.md)
 
-[![Two WebGL views in the XR Session Lab playground](https://raw.githubusercontent.com/sonnypyo/xr-session-lab/v0.1.1/docs/preview.png)](https://sonnypyo.github.io/xr-session-lab/)
+[![Two WebGL views in the XR Session Lab playground](https://raw.githubusercontent.com/sonnypyo/xr-session-lab/v0.1.2/docs/preview.png)](https://sonnypyo.github.io/xr-session-lab/)
 
 ## Reproduce a race
 
@@ -15,7 +15,7 @@ In the playground, press **Reproduce bug**. A delayed callback from a previous s
 Use Node 22+, a Playwright page and a browser. The package has zero runtime dependencies. Installation uses a GitHub release directly.
 
 ```sh
-npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.1/xr-session-lab-0.1.1.tgz
+npm install --save-dev --ignore-scripts https://github.com/sonnypyo/xr-session-lab/releases/download/v0.1.2/xr-session-lab-0.1.2.tgz
 ```
 
 For an existing Playwright test, attach after navigation. This example subscribes an application callback and checks what it actually received.
